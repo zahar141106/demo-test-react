@@ -1,8 +1,12 @@
-export default function VehiclesHeader({ total, lang, onLangChange, onAddVehicle }) {
+import { useLanguage } from '../i18n/LanguageContext';
+
+export default function VehiclesHeader({ total, onAddVehicle }) {
+  const { lang, setLang, t } = useLanguage();
+
   return (
     <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
       <div className="flex items-center gap-3">
-        <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">Vehicles</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">{t('header.title')}</h1>
         <span className="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded">
           {total}
         </span>
@@ -20,20 +24,15 @@ export default function VehiclesHeader({ total, lang, onLangChange, onAddVehicle
         </button>
 
         <div className="flex items-center gap-2">
-          <img
-            src="/assets/avatar.png"
-            alt="John Doe"
-            className="w-9 h-9 rounded-full object-cover bg-gray-200"
-          />
-          <span className="text-sm font-medium hidden sm:inline">John Doe</span>
+          <img src="/assets/avatar.png" alt={t('header.profile')} className="w-9 h-9 rounded-full object-cover bg-gray-200" />
+          <span className="text-sm font-medium hidden sm:inline">{t('header.profile')}</span>
         </div>
 
-        {/* Переключатель языка — рабочий */}
         <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5">
           {['En', 'Ru'].map((l) => (
             <button
               key={l}
-              onClick={() => onLangChange(l)}
+              onClick={() => setLang(l)}
               className={`px-2.5 py-1 text-xs rounded-md transition ${
                 lang === l
                   ? 'bg-white shadow text-gray-900 font-medium'

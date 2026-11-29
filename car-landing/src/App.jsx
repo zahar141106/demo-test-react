@@ -12,10 +12,7 @@ export default function App() {
   const [searchVin, setSearchVin] = useState('');
   const [perPage, setPerPage] = useState(9);
   const [page, setPage] = useState(1);
-  const [lang, setLang] = useState('En');
   const [modalOpen, setModalOpen] = useState(false);
-
-  // Список машин теперь в состоянии
   const [cars, setCars] = useState(initialCars);
 
   const filteredCars = useMemo(() => {
@@ -60,11 +57,8 @@ export default function App() {
       <main className="lg:ml-64 bg-white rounded-2xl p-4 sm:p-6 lg:p-8 min-h-screen lg:min-h-[calc(100vh-3rem)] max-w-[1400px] mx-auto">
         <VehiclesHeader
           total={cars.length}
-          lang={lang}
-          onLangChange={setLang}
           onAddVehicle={openModal}
         />
-
         <FiltersBar
           searchVin={searchVin}
           onSearch={handleSearch}
@@ -72,9 +66,7 @@ export default function App() {
           onPerPage={handlePerPage}
           onAddVehicle={openModal}
         />
-
         <CarsGrid cars={visibleCars} />
-
         <Pagination
           page={safePage}
           totalPages={totalPages}
@@ -84,7 +76,6 @@ export default function App() {
         />
       </main>
 
-      {/* Модалка */}
       <AddVehicleModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
