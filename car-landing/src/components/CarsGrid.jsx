@@ -26,7 +26,7 @@ function CarCard({ car }) {
       {/* Текст под фото (на белом фоне) */}
       <div className="flex-1 flex flex-col px-1">
         <h3 className="font-semibold text-gray-900 text-[15px] truncate">{car.name}</h3>
-        <p className="mt-1 text-xs text-gray-400 truncate">WDB {car.vin}</p>
+        <p className="mt-1 text-xs text-gray-400 truncate">{car.vin}</p>
 
         <div className="mt-auto pt-4 flex items-center justify-between">
           {/* Бейдж дней */}

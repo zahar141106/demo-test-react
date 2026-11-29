@@ -1,13 +1,21 @@
 const img = '/assets/car.jpg';
 
-export const cars = [
-  { id: 1, name: 'Mercedes-Benz C-Class', vin: '14003221A33349', days: '30/30', daysLeft: '3 days left', status: 'good',   image: img },
-  { id: 2, name: 'Mercedes-Benz C-Class', vin: '14003221A33349', days: '17/30', daysLeft: '3 days left', status: 'normal', image: img },
-  { id: 3, name: 'Mercedes-Benz C-Class', vin: '14003221A33349', days: '9/30',  daysLeft: '3 days left', status: 'normal', image: img },
-  { id: 4, name: 'No name',              vin: '14003221A33349', days: '30/30', daysLeft: '3 days left', status: 'good',   image: img },
-  { id: 5, name: 'Mercedes-Benz C-Class', vin: '14003221A33349', days: '5/30',  daysLeft: '3 days left', status: 'normal', image: img },
-  { id: 6, name: 'Mercedes-Benz C-Class', vin: '14003221A33349', days: '5/30',  daysLeft: '3 days left', status: 'normal', image: img },
-  { id: 7, name: 'Mercedes-Benz C-Class', vin: '14003221A33349', days: '30/30', daysLeft: '3 days left', status: 'good',   image: img },
-  { id: 8, name: 'Mercedes-Benz C-Class', vin: '14003221A33349', days: '5/30',  daysLeft: '3 days left', status: 'normal', image: img },
-  { id: 9, name: 'Mercedes-Benz C-Class', vin: '14003221A33349', days: '5/30',  daysLeft: '3 days left', status: 'normal', image: img },
+const names = [
+  'Mercedes-Benz C-Class', 'BMW X5', 'Audi A4', 'Toyota Camry',
+  'Kia Rio', 'Tesla Model 3', 'Volkswagen Polo', 'Skoda Octavia',
+  'Hyundai Solaris', 'Lada Vesta', 'Ford Focus', 'Mazda 6',
 ];
+
+export const cars = Array.from({ length: 20 }, (_, i) => {
+  const vin = `WDB 14003221A${String(33300 + i).padStart(5, '0')}`;
+  const good = i % 3 === 0;
+  return {
+    id: i + 1,
+    name: i === 3 ? 'No name' : names[i % names.length],
+    vin,
+    days: good ? '30/30' : `${(i % 30) + 1}/30`,
+    daysLeft: '3 days left',
+    status: good ? 'good' : 'normal',
+    image: img,
+  };
+});
