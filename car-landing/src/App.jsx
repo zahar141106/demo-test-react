@@ -4,7 +4,8 @@ import VehiclesHeader from './components/VehiclesHeader';
 import FiltersBar from './components/FiltersBar';
 import CarsGrid from './components/CarsGrid';
 import Pagination from './components/Pagination';
-import { cars as allCars } from './data/cars';
+import AddVehicleModal from './components/AddVehicleModal';
+import { cars as initialCars } from './data/cars';
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -12,37 +13,30 @@ export default function App() {
   const [perPage, setPerPage] = useState(9);
   const [page, setPage] = useState(1);
   const [lang, setLang] = useState('En');
+  const [modalOpen, setModalOpen] = useState(false);
 
-  // 1. Фильтрация по VIN
+  // Список машин теперь в состоянии
+  const [cars, setCars] = useState(initialCars);
+
   const filteredCars = useMemo(() => {
-    const q = searchVin.trim().toUpperCase();
-    if (!q) return allCars;
-    return allCars.filter((c) => c.vin.toUpperCase().includes(q));
-  }, [searchVin]);
+    const q = searchVin.replace(/\s+/g, '').toUpperCase();
+    if (!q) return cars;
+    return cars.filter((c) =>
+      c.vin.replace(/\s+/g, '').toUpperCase().includes(q)
+    );
+  }, [searchVin, cars]);
 
-  // 2. Сброс на 1-ю страницу при смене поиска/размера страницы
-  // (делаем через useEffect или прямо в обработчиках — ниже)
-
-  // 3. Пагинация
   const totalPages = Math.max(1, Math.ceil(filteredCars.length / perPage));
   const safePage = Math.min(page, totalPages);
-  const visibleCars = filteredCars.slice(
-    (safePage - 1) * perPage,
-    safePage * perPage
-  );
+  const visibleCars = filteredCars.slice((safePage - 1) * perPage, safePage * perPage);
 
-  const handleSearch = (value) => {
-    setSearchVin(value);
+  const handleSearch = (value) => { setSearchVin(value); setPage(1); };
+  const handlePerPage = (value) => { setPerPage(value); setPage(1); };
+  const openModal = () => setModalOpen(true);
+
+  const handleAddVehicle = (newCar) => {
+    setCars((prev) => [{ id: Date.now(), ...newCar }, ...prev]);
     setPage(1);
-  };
-
-  const handlePerPage = (value) => {
-    setPerPage(value);
-    setPage(1);
-  };
-
-  const handleAddVehicle = () => {
-    alert('Форма добавления машины (TODO)');
   };
 
   return (
@@ -58,20 +52,17 @@ export default function App() {
       </button>
 
       {sidebarOpen && (
-        <div
-          onClick={() => setSidebarOpen(false)}
-          className="lg:hidden fixed inset-0 bg-black/40 z-30"
-        />
+        <div onClick={() => setSidebarOpen(false)} className="lg:hidden fixed inset-0 bg-black/40 z-30" />
       )}
 
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <main className="lg:ml-64 bg-white rounded-2xl p-4 sm:p-6 lg:p-8 min-h-screen lg:min-h-[calc(100vh-3rem)] max-w-[1400px] mx-auto">
         <VehiclesHeader
-          total={allCars.length}
+          total={cars.length}
           lang={lang}
           onLangChange={setLang}
-          onAddVehicle={handleAddVehicle}
+          onAddVehicle={openModal}
         />
 
         <FiltersBar
@@ -79,7 +70,7 @@ export default function App() {
           onSearch={handleSearch}
           perPage={perPage}
           onPerPage={handlePerPage}
-          onAddVehicle={handleAddVehicle}
+          onAddVehicle={openModal}
         />
 
         <CarsGrid cars={visibleCars} />
@@ -92,6 +83,13 @@ export default function App() {
           onPageChange={setPage}
         />
       </main>
+
+      {/* Модалка */}
+      <AddVehicleModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onAdd={handleAddVehicle}
+      />
     </div>
   );
 }
