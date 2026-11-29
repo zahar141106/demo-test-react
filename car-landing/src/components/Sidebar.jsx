@@ -1,4 +1,6 @@
 import { useLanguage } from '../i18n/LanguageContext';
+import { cars as initialCars } from '../data/cars';
+
 
 const menu = [
   { id: 'profile',  key: 'sidebar.profile',  icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' },
@@ -52,6 +54,18 @@ export default function Sidebar({ open, onClose }) {
           })}
         </ul>
       </nav>
+
+      <button
+  onClick={() => {
+    if (confirm('Сбросить данные к демо?')) {
+      localStorage.removeItem('app.cars');
+      window.location.reload();
+    }
+  }}
+  className="mx-3 mb-3 px-3 py-2 text-xs text-white/50 hover:text-white/80 hover:bg-white/5 rounded-lg transition text-left"
+>
+  Сбросить демо-данные
+</button>
 
       <div className="mt-auto h-32 bg-[radial-gradient(circle_at_30%_80%,rgba(228,0,43,0.15),transparent_60%)]" />
     </aside>

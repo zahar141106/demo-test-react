@@ -1,7 +1,8 @@
 import { useLanguage } from '../i18n/LanguageContext';
+import CarCardMenu from './CarCardMenu';
 
-function CarCard({ car }) {
-  const { t } = useLanguage();
+function CarCard({ car, onEdit, onDelete }) {
+  const { t, tp } = useLanguage();
   const isGood = car.status === 'good';
   const isNoName = car.name === 'No name';
 
@@ -9,11 +10,12 @@ function CarCard({ car }) {
     <article className="flex flex-col">
       <div className="relative w-full aspect-[16/10] bg-[#F9FAFB] rounded-xl overflow-hidden mb-3">
         <img src={car.image} alt={car.name} className="absolute inset-0 w-full h-full object-contain p-2" />
-        <button className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-200 transition z-10" aria-label="Меню">
-          <svg className="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
-            <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
-          </svg>
-        </button>
+        <div className="absolute top-3 right-3 z-10">
+          <CarCardMenu
+            onEdit={() => onEdit(car)}
+            onDelete={() => onDelete(car)}
+          />
+        </div>
       </div>
 
       <div className="flex-1 flex flex-col px-1">
@@ -33,17 +35,21 @@ function CarCard({ car }) {
             )}
             {car.days}
           </span>
-          <span className="text-xs text-gray-400">{t('card.daysLeft')}</span>
+          <span className="text-xs text-gray-400">
+            {tp('card.daysLeft', car.daysLeftNum ?? 0)}
+          </span>
         </div>
       </div>
     </article>
   );
 }
 
-export default function CarsGrid({ cars }) {
+export default function CarsGrid({ cars, onEdit, onDelete }) {
   return (
     <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-      {cars.map((car) => <CarCard key={car.id} car={car} />)}
+      {cars.map((car) => (
+        <CarCard key={car.id} car={car} onEdit={onEdit} onDelete={onDelete} />
+      ))}
     </div>
   );
 }

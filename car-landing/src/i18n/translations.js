@@ -49,6 +49,20 @@ export const translations = {
     'error.vinRequired': 'Enter VIN',
     'error.vinLength': 'VIN must be 17 characters',
     'error.daysRequired': 'Specify term',
+
+    'menu.edit': 'Edit',
+    'menu.delete': 'Delete',
+    'confirm.delete': 'Delete this vehicle?',
+    'confirm.yes': 'Yes, delete',
+    'confirm.no': 'Cancel',
+    'modal.editTitle': 'Edit vehicle',
+    'modal.save': 'Save',
+
+        // Cards
+    'card.noName': 'No name',
+    'card.vinPrefix': 'WDB',
+    'card.daysLeft.one': '{n} day left',
+    'card.daysLeft.other': '{n} days left',
   },
 
   Ru: {
@@ -62,6 +76,14 @@ export const translations = {
     // Header
     'header.title': 'Машины',
     'header.profile': 'Джон Доу',
+
+        // Cards
+    'card.noName': 'Без названия',
+    'card.vinPrefix': 'WDB',
+    'card.daysLeft.one': 'остался {n} день',
+    'card.daysLeft.few': 'осталось {n} дня',
+    'card.daysLeft.many': 'осталось {n} дней',
+    'card.daysLeft.other': 'осталось {n} дня',
 
     // Filters
     'filters.searchVin': 'Поиск по VIN',
@@ -101,5 +123,13 @@ export const translations = {
     'error.vinRequired': 'Введите VIN',
     'error.vinLength': 'VIN должен содержать 17 символов',
     'error.daysRequired': 'Укажите срок',
+
+    'menu.edit': 'Редактировать',
+    'menu.delete': 'Удалить',
+    'confirm.delete': 'Удалить эту машину?',
+    'confirm.yes': 'Да, удалить',
+    'confirm.no': 'Отмена',
+    'modal.editTitle': 'Редактировать машину',
+    'modal.save': 'Сохранить',
   },
 };

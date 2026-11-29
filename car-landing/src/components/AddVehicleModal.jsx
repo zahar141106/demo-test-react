@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 
-const initialState = {
+const emptyForm = {
   name: '',
   vin: '',
   days: '',
@@ -9,17 +9,26 @@ const initialState = {
   image: '',
 };
 
-export default function AddVehicleModal({ open, onClose, onAdd }) {
+export default function AddVehicleModal({ open, onClose, onAdd, onSave, initialData }) {
   const { t } = useLanguage();
-  const [form, setForm] = useState(initialState);
+  const isEdit = Boolean(initialData);
+  const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+
+  // При открытии — заполняем форму (edit) или очищаем (add)
+  useEffect(() => {
+    if (!open) return;
+    setForm(initialData ? { ...emptyForm, ...initialData } : emptyForm);
+    setErrors({});
+    setTouched({});
+  }, [open, initialData]);
 
   const validate = (data) => {
     const errs = {};
     if (!data.name.trim()) errs.name = t('error.nameRequired');
     if (!data.vin.trim()) errs.vin = t('error.vinRequired');
-    else if (data.vin.trim().length !== 17) errs.vin = t('error.vinLength');
+    else if (data.vin.replace(/\s+/g, '').length !== 17) errs.vin = t('error.vinLength');
     if (!data.days.trim()) errs.days = t('error.daysRequired');
     return errs;
   };
@@ -46,45 +55,43 @@ export default function AddVehicleModal({ open, onClose, onAdd }) {
     setTouched({ name: true, vin: true, days: true });
     if (Object.keys(errs).length > 0) return;
 
-    onAdd({
+    const payload = {
       name: form.name.trim(),
       vin: form.vin.trim().toUpperCase(),
       days: form.days.trim(),
-      daysLeft: '3 days left',
+      daysLeftNum: form.daysLeftNum ?? 3,
       status: form.status,
       image: form.image || '/assets/car.jpg',
-    });
+    };
 
-    setForm(initialState);
-    setErrors({});
-    setTouched({});
-    onClose();
-  };
+    if (isEdit) {
+      onSave({ ...initialData, ...payload });
+    } else {
+      onAdd(payload);
+    }
 
-  const handleClose = () => {
-    setForm(initialState);
-    setErrors({});
-    setTouched({});
     onClose();
   };
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => { if (e.key === 'Escape') handleClose(); };
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, onClose]);
 
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={handleClose} />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
       <div className="relative bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-5 border-b border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900">{t('modal.addTitle')}</h2>
-          <button onClick={handleClose} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100" aria-label="Закрыть">
+          <h2 className="text-lg font-semibold text-gray-900">
+            {isEdit ? t('modal.editTitle') : t('modal.addTitle')}
+          </h2>
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100" aria-label="Закрыть">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -92,6 +99,7 @@ export default function AddVehicleModal({ open, onClose, onAdd }) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          {/* name */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               {t('modal.name')} <span className="text-brand-red">*</span>
@@ -108,6 +116,7 @@ export default function AddVehicleModal({ open, onClose, onAdd }) {
             {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
           </div>
 
+          {/* vin */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               {t('modal.vin')} <span className="text-brand-red">*</span>
@@ -125,6 +134,7 @@ export default function AddVehicleModal({ open, onClose, onAdd }) {
             {errors.vin && <p className="mt-1 text-xs text-red-500">{errors.vin}</p>}
           </div>
 
+          {/* days + status */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -154,6 +164,7 @@ export default function AddVehicleModal({ open, onClose, onAdd }) {
             </div>
           </div>
 
+          {/* image */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">{t('modal.image')}</label>
             <input
@@ -165,13 +176,13 @@ export default function AddVehicleModal({ open, onClose, onAdd }) {
           </div>
 
           <div className="flex gap-2 pt-2">
-            <button type="button" onClick={handleClose}
+            <button type="button" onClick={onClose}
                     className="flex-1 px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg hover:bg-gray-50 transition">
               {t('modal.cancel')}
             </button>
             <button type="submit"
                     className="flex-1 px-4 py-2 text-sm font-medium bg-brand-red text-white rounded-lg hover:bg-red-700 transition">
-              {t('modal.add')}
+              {isEdit ? t('modal.save') : t('modal.add')}
             </button>
           </div>
         </form>

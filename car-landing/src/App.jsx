@@ -5,15 +5,20 @@ import FiltersBar from './components/FiltersBar';
 import CarsGrid from './components/CarsGrid';
 import Pagination from './components/Pagination';
 import AddVehicleModal from './components/AddVehicleModal';
+import { useLocalStorage } from './hooks/useLocalStorage';
 import { cars as initialCars } from './data/cars';
+import { useLanguage } from './i18n/LanguageContext';
 
 export default function App() {
+  const { t } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchVin, setSearchVin] = useState('');
   const [perPage, setPerPage] = useState(9);
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
-  const [cars, setCars] = useState(initialCars);
+  const [editingCar, setEditingCar] = useState(null);
+
+  const [cars, setCars] = useLocalStorage('app.cars', initialCars);
 
   const filteredCars = useMemo(() => {
     const q = searchVin.replace(/\s+/g, '').toUpperCase();
@@ -29,11 +34,24 @@ export default function App() {
 
   const handleSearch = (value) => { setSearchVin(value); setPage(1); };
   const handlePerPage = (value) => { setPerPage(value); setPage(1); };
-  const openModal = () => setModalOpen(true);
+
+  const openAdd = () => { setEditingCar(null); setModalOpen(true); };
+  const openEdit = (car) => { setEditingCar(car); setModalOpen(true); };
+  const closeModal = () => { setModalOpen(false); setEditingCar(null); };
 
   const handleAddVehicle = (newCar) => {
     setCars((prev) => [{ id: Date.now(), ...newCar }, ...prev]);
     setPage(1);
+  };
+
+  const handleSaveVehicle = (updated) => {
+    setCars((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+  };
+
+  const handleDeleteVehicle = (car) => {
+    if (window.confirm(`${t('confirm.delete')}\n${car.name} — ${car.vin}`)) {
+      setCars((prev) => prev.filter((c) => c.id !== car.id));
+    }
   };
 
   return (
@@ -55,18 +73,22 @@ export default function App() {
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <main className="lg:ml-64 bg-white rounded-2xl p-4 sm:p-6 lg:p-8 min-h-screen lg:min-h-[calc(100vh-3rem)] max-w-[1400px] mx-auto">
-        <VehiclesHeader
-          total={cars.length}
-          onAddVehicle={openModal}
-        />
+        <VehiclesHeader total={cars.length} onAddVehicle={openAdd} />
+
         <FiltersBar
           searchVin={searchVin}
           onSearch={handleSearch}
           perPage={perPage}
           onPerPage={handlePerPage}
-          onAddVehicle={openModal}
+          onAddVehicle={openAdd}
         />
-        <CarsGrid cars={visibleCars} />
+
+        <CarsGrid
+          cars={visibleCars}
+          onEdit={openEdit}
+          onDelete={handleDeleteVehicle}
+        />
+
         <Pagination
           page={safePage}
           totalPages={totalPages}
@@ -78,8 +100,10 @@ export default function App() {
 
       <AddVehicleModal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={closeModal}
         onAdd={handleAddVehicle}
+        onSave={handleSaveVehicle}
+        initialData={editingCar}
       />
     </div>
   );
