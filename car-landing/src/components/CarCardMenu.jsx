@@ -6,7 +6,6 @@ export default function CarCardMenu({ onEdit, onDelete }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
-  // Закрываем меню по клику вне
   useEffect(() => {
     if (!open) return;
     const onClick = (e) => {

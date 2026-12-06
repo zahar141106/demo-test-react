@@ -24,7 +24,7 @@ export default function VehiclesHeader({ total, onAddVehicle }) {
         </button>
 
         <div className="flex items-center gap-2">
-          <img src="/assets/avatar.png" alt={t('header.profile')} className="w-9 h-9 rounded-full object-cover bg-gray-200" />
+          <img src={`${import.meta.env.BASE_URL}assets/avatar.png`} alt={t('header.profile')} className="w-9 h-9 rounded-full object-cover bg-gray-200" />
           <span className="text-sm font-medium hidden sm:inline">{t('header.profile')}</span>
         </div>
 

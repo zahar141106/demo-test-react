@@ -3,7 +3,6 @@ import { translations } from './translations';
 
 const LanguageContext = createContext(null);
 
-// Правила плюрализации
 function pluralCategory(lang, n) {
   if (lang === 'Ru') {
     const mod10 = n % 10;
@@ -30,7 +29,6 @@ export function LanguageProvider({ children }) {
     try { localStorage.setItem('app.lang', next); } catch {}
   };
 
-  // t('key', { var: value })
   const t = useMemo(() => {
     return (key, vars = {}) => {
       const dict = translations[lang];
@@ -43,7 +41,6 @@ export function LanguageProvider({ children }) {
     };
   }, [lang]);
 
-  // tp('card.daysLeft', 3) → 'card.daysLeft.few'
   const tp = useMemo(() => {
     return (keyBase, n, vars = {}) => {
       const category = pluralCategory(lang, n);

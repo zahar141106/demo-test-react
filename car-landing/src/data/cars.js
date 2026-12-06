@@ -1,4 +1,4 @@
-const img = '/assets/car.jpg';
+const img = `${import.meta.env.BASE_URL}assets/car.jpg`;
 
 const names = [
   'Mercedes-Benz C-Class', 'BMW X5', 'Audi A4', 'Toyota Camry',

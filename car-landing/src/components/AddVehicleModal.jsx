@@ -16,7 +16,6 @@ export default function AddVehicleModal({ open, onClose, onAdd, onSave, initialD
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
 
-  // При открытии — заполняем форму (edit) или очищаем (add)
   useEffect(() => {
     if (!open) return;
     setForm(initialData ? { ...emptyForm, ...initialData } : emptyForm);
@@ -61,7 +60,7 @@ export default function AddVehicleModal({ open, onClose, onAdd, onSave, initialD
       days: form.days.trim(),
       daysLeftNum: form.daysLeftNum ?? 3,
       status: form.status,
-      image: form.image || '/assets/car.jpg',
+      image: form.image || `${import.meta.env.BASE_URL}assets/car.jpg`,
     };
 
     if (isEdit) {
@@ -99,7 +98,6 @@ export default function AddVehicleModal({ open, onClose, onAdd, onSave, initialD
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          {/* name */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               {t('modal.name')} <span className="text-brand-red">*</span>
@@ -115,8 +113,6 @@ export default function AddVehicleModal({ open, onClose, onAdd, onSave, initialD
             />
             {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
           </div>
-
-          {/* vin */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               {t('modal.vin')} <span className="text-brand-red">*</span>
@@ -133,8 +129,6 @@ export default function AddVehicleModal({ open, onClose, onAdd, onSave, initialD
             />
             {errors.vin && <p className="mt-1 text-xs text-red-500">{errors.vin}</p>}
           </div>
-
-          {/* days + status */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -163,8 +157,6 @@ export default function AddVehicleModal({ open, onClose, onAdd, onSave, initialD
               </select>
             </div>
           </div>
-
-          {/* image */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">{t('modal.image')}</label>
             <input
